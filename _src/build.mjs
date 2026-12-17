@@ -1,13 +1,13 @@
 // Генератор статичної верстки Speed Department.
 // Запуск: node _src/build.mjs  → HTML-сторінки в корені репозиторію.
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { site, nav, prices, priceGroup, priceItem, services, service, symptoms, steps, rules, faqHome } from './data.mjs';
 import { icons as I, gearPath } from './icons.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const VER = '1.0.0';
+const VER = '1.1.0';
 const YEAR = 2026;
 
 /* ---------------- утиліти ---------------- */
@@ -15,6 +15,9 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 const nb = s => String(s).replace(/\d{5,}/g, d => d.replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'));
 const priceText = p => (/^[\d\sвід/–\-]+$/.test(p) ? `${nb(p)}\u00a0грн` : nb(p));
 const fromText = v => (v == null ? 'за запитом' : `від ${nb(v)}\u00a0грн`);
+// Фото: assets/img/photo/<name>.webp (+ .jpg). Якщо файлу немає — лишається заглушка з data-photo-slot.
+const hasPhoto = name => existsSync(join(ROOT, `assets/img/photo/${name}.webp`));
+const photo = (name, alt, cls = '', sizes = '(max-width: 767px) 100vw, 50vw') => `<picture class="${cls}"><source srcset="assets/img/photo/${name}-800.webp 800w, assets/img/photo/${name}.webp 1600w" sizes="${sizes}" type="image/webp"><img src="assets/img/photo/${name}.jpg" alt="${esc(alt)}" loading="lazy" decoding="async"></picture>`;
 const R = (i = 0) => ` data-reveal${i ? ` style="--d:${i}"` : ''}`;
 
 /* ---------------- спільні шматки ---------------- */
@@ -70,7 +73,7 @@ const header = active => `
     </div>
   </div>
 </header>
-<div class="sd-mnav" id="sdMnav" aria-hidden="true">
+<div class="sd-mnav" id="sdMnav" data-lenis-prevent aria-hidden="true">
   <div class="sd-mnav__head">${logo()}<button class="sd-mnav__close" type="button" aria-label="Закрити меню">${I.close}</button></div>
   <div class="sd-mnav__body">
     <ul class="sd-mnav__list">
@@ -127,14 +130,14 @@ const footer = () => `
   <a class="is-cta" href="#zapys" data-modal>${I.arrow}<span>Записатися</span></a>
 </nav>
 <button class="sd-estbtn" type="button" data-est-open hidden aria-controls="sdEst">${I.list}<span class="sd-estbtn__t">Кошторис</span><b data-est-count>0</b><span class="sd-estbtn__sum" data-est-total></span></button>
-<aside class="sd-drawer" id="sdEst" aria-hidden="true" aria-label="Ваш кошторис">
+<aside class="sd-drawer" id="sdEst" data-lenis-prevent aria-hidden="true" aria-label="Ваш кошторис">
   <div class="sd-drawer__bg" data-est-close></div>
   <div class="sd-drawer__panel">
     <div class="sd-drawer__head"><b>Ваш кошторис</b><button type="button" class="sd-drawer__x" data-est-close aria-label="Закрити">${I.close}</button></div>
     ${estimateBox()}
   </div>
 </aside>
-<div class="sd-modal" id="sdModal" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="sdModalTitle">
+<div class="sd-modal" id="sdModal" data-lenis-prevent hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="sdModalTitle">
   <div class="sd-modal__bg" data-modal-close></div>
   <div class="sd-modal__box">
     <button class="sd-modal__x" type="button" data-modal-close aria-label="Закрити">${I.close}</button>
@@ -337,6 +340,7 @@ ${header(active)}
 ${body}
 </main>
 ${footer()}
+<script src="assets/js/lenis.min.js?v=${VER}" defer></script>
 <script src="assets/js/prices.js?v=${VER}" defer></script>
 <script src="assets/js/main.js?v=${VER}" defer></script>
 </body>
@@ -646,7 +650,7 @@ function aboutPage() {
     ['Ходова та гальма', 'Безпека', 'Ремонтуємо те, від чого залежить, як авто гальмує й тримає дорогу.'],
     ['Чіп-тюнінг', 'Діностенд', 'Заміри потужності до та після — результат у цифрах.'],
   ];
-  const gallery = ['Робоча зона', 'Підйомник', 'Діагностичне обладнання', 'Діностенд', 'Станція заправки кондиціонерів', 'Команда'];
+  const gallery = [['zona', 'Робоча зона'], ['pidiomnyk', 'Підйомник'], ['diahnostyka', 'Діагностичне обладнання'], ['dynostend', 'Діностенд'], ['kondytsioner', 'Заправка кондиціонерів'], ['hodova', 'Ремонт ходової']];
   const body = `
 <section class="sd-phero sd-phero--about">
   <span class="sd-phero__big" aria-hidden="true">16</span>
@@ -658,9 +662,9 @@ function aboutPage() {
       <ul class="sd-phero__stats"><li><b>16</b><span>років автоелектрики</span></li><li><b>13</b><span>років діностенду</span></li><li><b>${site.rating.value}</b><span>рейтинг у Google</span></li></ul>
       <div class="sd-phero__actions">${btnModal('Записатися')}<a class="sd-btn sd-btn--light" href="tsiny.html"><span>Ціни</span>${I.list}</a></div>
     </div>
-    <div class="sd-phero__card sd-phero__card--photo" data-photo-slot="Фото СТО або команди">
-      ${gearSvg('sd-phero__gear', 12)}
-      <img class="sd-phero__mark" src="assets/img/mark-light.png" width="240" height="193" alt="">
+    <div class="sd-phero__card sd-phero__card--photo"${hasPhoto('about-hero') ? '' : ' data-photo-slot="Фото СТО"'}>
+      ${hasPhoto('about-hero') ? photo('about-hero', 'СТО Speed Department у Києві', 'sd-phero__pic', '(max-width: 1100px) 100vw, 470px') : `${gearSvg('sd-phero__gear', 12)}
+      <img class="sd-phero__mark" src="assets/img/mark-light.png" width="240" height="193" alt="">`}
       <div class="sd-phero__cap"><b>Speed Department</b><span>${site.address}</span></div>
     </div>
   </div>
@@ -698,7 +702,7 @@ ${rulesBlock('Правила, <span>яких тримаємося</span>', 'Те
   <div class="wrap">
     <div class="sd-head"><div>${eyebrow('Наша СТО')}<h2 class="sd-h2"${R()}>Де ремонтуємо <span>ваше авто</span></h2></div><p class="sd-head__text"${R(1)}>Київ, вул. Прип\u2019ятська, 5. Приїжджайте — покажемо.</p></div>
     <div class="sd-gal__grid">
-      ${gallery.map((g, i) => `<figure class="sd-gal__item" data-photo-slot="${g}"${R(i % 4)}>${gearSvg('sd-gal__gear', 12)}<figcaption class="sd-gal__cap">${g}</figcaption></figure>`).join('')}
+      ${gallery.map(([f, g], i) => hasPhoto(f) ? `<figure class="sd-gal__item"${R(i % 4)}>${photo(f, `${g} — СТО Speed Department, Київ`, 'sd-gal__pic')}<figcaption class="sd-gal__cap">${g}</figcaption></figure>` : `<figure class="sd-gal__item" data-photo-slot="${g}"${R(i % 4)}>${gearSvg('sd-gal__gear', 12)}<figcaption class="sd-gal__cap">${g}</figcaption></figure>`).join('')}
     </div>
   </div>
 </section>

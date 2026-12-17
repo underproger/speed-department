@@ -12,6 +12,23 @@
   function track(event, params) { (win.dataLayer = win.dataLayer || []).push(Object.assign({ event: event }, params || {})); }
   function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); }
 
+  /* ---------- Плавний скрол (Lenis) ---------- */
+  var lenis = null;
+  if (win.Lenis && !reduce) {
+    lenis = new win.Lenis({
+      lerp: 0.09, wheelMultiplier: 1, smoothWheel: true, syncTouch: false,
+      prevent: function (node) { return !!(node && node.closest && node.closest('[data-lenis-prevent],.sd-psearch__tabs,.sd-est__list')); }
+    });
+    (function raf(t) { lenis.raf(t); requestAnimationFrame(raf); })(performance.now());
+    html.classList.add('sd-smooth');
+  }
+  // єдине блокування прокрутки: модалка, кошторис, мобільне меню
+  function syncLock() {
+    var locked = !!(doc.querySelector('.sd-modal.is-open') || doc.querySelector('.sd-drawer.is-open') || doc.querySelector('.sd-mnav.is-open'));
+    html.classList.toggle('sd-lock', locked);
+    if (lenis) { if (locked) lenis.stop(); else lenis.start(); }
+  }
+
   // заголовки «виїжджають» рядками після завантаження
   requestAnimationFrame(function () { requestAnimationFrame(function () { html.classList.add('is-loaded'); }); });
 
@@ -24,7 +41,7 @@
   }
   win.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
-  totop && totop.addEventListener('click', function () { win.scrollTo({ top: 0, behavior: 'smooth' }); });
+  totop && totop.addEventListener('click', function () { if (lenis) lenis.scrollTo(0, { duration: 1.4 }); else win.scrollTo({ top: 0, behavior: 'smooth' }); });
   function headerOffset() { return header ? header.querySelector('.sd-header__bar').getBoundingClientRect().height + 16 : 0; }
 
   /* ---------- Мега-меню ---------- */
@@ -50,7 +67,7 @@
     if (!mnav) return;
     mnav.classList.toggle('is-open', state);
     mnav.setAttribute('aria-hidden', state ? 'false' : 'true');
-    html.classList.toggle('sd-lock', state);
+    syncLock();
     burger && burger.setAttribute('aria-expanded', state ? 'true' : 'false');
   }
   burger && burger.addEventListener('click', function () { mnavToggle(true); });
@@ -81,9 +98,10 @@
     fillEstimate(f, opts.est);
     modal.hidden = false;
     modal.setAttribute('aria-hidden', 'false');
-    html.classList.add('sd-lock');
+    modal.scrollTop = 0;
     void modal.offsetWidth;
     modal.classList.add('is-open');
+    syncLock();
     modalTimer = setTimeout(function () {
       var inp = $('input[name="phone"]', modal);
       if (inp && win.matchMedia('(min-width: 768px)').matches) inp.focus({ preventScroll: true });
@@ -94,7 +112,7 @@
     if (!modal || modal.hidden) return;
     modal.classList.remove('is-open');
     modal.setAttribute('aria-hidden', 'true');
-    if (!$('.sd-drawer.is-open') && !(mnav && mnav.classList.contains('is-open'))) html.classList.remove('sd-lock');
+    syncLock();
     modalTimer = setTimeout(function () { modal.hidden = true; }, 320);
     modalLast && modalLast.focus && modalLast.focus({ preventScroll: true });
   }
@@ -114,6 +132,7 @@
 
   /* ---------- Делегування кліків ---------- */
   function scrollToEl(el) {
+    if (lenis) { lenis.scrollTo(el, { offset: -headerOffset(), duration: 1.2 }); return; }
     var top = el.getBoundingClientRect().top + (win.pageYOffset || html.scrollTop) - headerOffset();
     win.scrollTo({ top: Math.max(top, 0), behavior: reduce ? 'auto' : 'smooth' });
   }
@@ -125,7 +144,7 @@
       mnavToggle(false);
       if (a.hasAttribute('data-modal-est')) drawerToggle(false);
       header && header.classList.remove('is-mega');
-      modalOpen({ service: a.getAttribute('data-service'), est: a.hasAttribute('data-modal-est') });
+      modalOpen({ service: a.getAttribute('data-service'), est: true });
       return;
     }
     var href = a.getAttribute('href') || '';
@@ -412,7 +431,7 @@
     if (state === drawer.classList.contains('is-open')) return;
     drawer.classList.toggle('is-open', state);
     drawer.setAttribute('aria-hidden', state ? 'false' : 'true');
-    html.classList.toggle('sd-lock', state);
+    syncLock();
   }
   doc.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target : null; if (!t) return;

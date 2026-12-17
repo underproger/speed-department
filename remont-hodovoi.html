@@ -17,7 +17,7 @@
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/exo-2-cyrillic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/manrope-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/main.css?v=1.0.0">
+<link rel="stylesheet" href="assets/css/main.css?v=1.1.0">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"AutoRepair","name":"Speed Department","description":"Станція технічного обслуговування в Києві: ремонт ходової, кондиціонерів, гальм, автоелектрика, діагностика, чіп-тюнінг.","image":"assets/img/og-image.jpg","logo":"assets/img/logo.png","telephone":"+380936549504","email":"elektrodiagnost093@gmail.com","priceRange":"₴₴","address":{"@type":"PostalAddress","streetAddress":"вул. Прип’ятська, 5","addressLocality":"Київ","postalCode":"02000","addressCountry":"UA"},"geo":{"@type":"GeoCoordinates","latitude":50.4095708,"longitude":30.6097737},"hasMap":"https://maps.app.goo.gl/Bxa99rtz8akP2Stc8","openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"11:00","closes":"20:00"}],"aggregateRating":{"@type":"AggregateRating","ratingValue":"5.0","reviewCount":12}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Скільки триває заміна амортизаторів?","acceptedAnswer":{"@type":"Answer","text":"Пара амортизаторів на одній осі зазвичай займає 1–2 години. Точний час залежить від моделі авто та стану кріплень."}},{"@type":"Question","name":"Чи можна приїхати зі своїми запчастинами?","acceptedAnswer":{"@type":"Answer","text":"Так. Встановимо ваші деталі, а якщо вони не підходять — підкажемо, що замовити."}},{"@type":"Question","name":"Чи треба робити розвал-сходження після ремонту?","acceptedAnswer":{"@type":"Answer","text":"Після заміни важелів, тяг і наконечників — так, кути коліс змінюються. Підкажемо, коли це потрібно саме у вашому випадку."}},{"@type":"Question","name":"Ви міняєте сайлентблоки окремо від важеля?","acceptedAnswer":{"@type":"Answer","text":"Так, перепресовуємо сайлентблоки, якщо сам важіль цілий. Так виходить дешевше, ніж міняти важіль у зборі."}}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Головна","item":"index.html"},{"@type":"ListItem","position":2,"name":"Послуги","item":"poslugy.html"},{"@type":"ListItem","position":3,"name":"Ремонт ходової"}]}</script>
@@ -69,7 +69,7 @@
     </div>
   </div>
 </header>
-<div class="sd-mnav" id="sdMnav" aria-hidden="true">
+<div class="sd-mnav" id="sdMnav" data-lenis-prevent aria-hidden="true">
   <div class="sd-mnav__head"><a class="sd-logo" href="index.html" aria-label="Speed Department — на головну">
   <picture><source srcset="assets/img/logo-h.webp" type="image/webp"><img src="assets/img/logo-h.png" width="360" height="43" alt="Speed Department — станція технічного обслуговування"></picture>
 </a><button class="sd-mnav__close" type="button" aria-label="Закрити меню"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
@@ -337,7 +337,7 @@
   <a class="is-cta" href="#zapys" data-modal><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>Записатися</span></a>
 </nav>
 <button class="sd-estbtn" type="button" data-est-open hidden aria-controls="sdEst"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span class="sd-estbtn__t">Кошторис</span><b data-est-count>0</b><span class="sd-estbtn__sum" data-est-total></span></button>
-<aside class="sd-drawer" id="sdEst" aria-hidden="true" aria-label="Ваш кошторис">
+<aside class="sd-drawer" id="sdEst" data-lenis-prevent aria-hidden="true" aria-label="Ваш кошторис">
   <div class="sd-drawer__bg" data-est-close></div>
   <div class="sd-drawer__panel">
     <div class="sd-drawer__head"><b>Ваш кошторис</b><button type="button" class="sd-drawer__x" data-est-close aria-label="Закрити"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
@@ -359,7 +359,7 @@
   </div>
   </div>
 </aside>
-<div class="sd-modal" id="sdModal" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="sdModalTitle">
+<div class="sd-modal" id="sdModal" data-lenis-prevent hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="sdModalTitle">
   <div class="sd-modal__bg" data-modal-close></div>
   <div class="sd-modal__box">
     <button class="sd-modal__x" type="button" data-modal-close aria-label="Закрити"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
@@ -381,7 +381,8 @@
   </div>
 </div>
 <button class="sd-totop" type="button" aria-label="Нагору"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
-<script src="assets/js/prices.js?v=1.0.0" defer></script>
-<script src="assets/js/main.js?v=1.0.0" defer></script>
+<script src="assets/js/lenis.min.js?v=1.1.0" defer></script>
+<script src="assets/js/prices.js?v=1.1.0" defer></script>
+<script src="assets/js/main.js?v=1.1.0" defer></script>
 </body>
 </html>
